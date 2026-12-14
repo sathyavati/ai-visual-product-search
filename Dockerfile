@@ -1,12 +1,12 @@
 FROM python:3.12-slim
 
-# Hugging Face Spaces runs containers as user 1000
 RUN useradd -m -u 1000 user
 WORKDIR /app
 
 COPY requirements.txt .
 RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
- && pip install --no-cache-dir -r requirements.txt
+ && pip install --no-cache-dir -r requirements.txt \
+ && chown user /app
 
 USER user
 ENV HOME=/home/user \
@@ -19,6 +19,12 @@ RUN python -c "from transformers import CLIPModel, CLIPProcessor; \
 CLIPModel.from_pretrained('openai/clip-vit-base-patch16'); \
 CLIPProcessor.from_pretrained('openai/clip-vit-base-patch16'); \
 from datasets import load_dataset; load_dataset('ashraq/fashion-product-images-small', split='train')"
+
+# Model weights, ONNX model and catalog embeddings (~200 MB) live in a Hugging Face model repo
+ARG ARTIFACTS_REPO
+RUN test -n "$ARTIFACTS_REPO" || (echo "Pass --build-arg ARTIFACTS_REPO=<user>/<repo>" && exit 1)
+RUN python -c "from huggingface_hub import snapshot_download; \
+snapshot_download(repo_id='${ARTIFACTS_REPO}', local_dir='/app/artifacts')"
 
 COPY --chown=user . /app
 
