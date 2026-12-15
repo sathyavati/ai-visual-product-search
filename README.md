@@ -55,22 +55,26 @@ The fusion weight was chosen on the validation set. Fusion keeps the CNN's type 
 On the catalog test set the router keeps accuracy at 95.3%, since 96% of catalog images stay on EfficientNet.
 This is a small sample, so treat it as an indication rather than a benchmark.
  
-**Text search** (225 colour + type queries generated automatically from catalog labels)
+**Text search** (225 colour + type queries generated automatically from catalog labels, e.g. "black watches")
  
 | Metric | @10 |
 |---|---|
-| Results matching the queried type | 0.770 |
-| Results matching type **and** colour | 0.421 |
+| Results matching the queried type | 0.751 |
+| Results matching the queried colour | 0.591 |
+| Results matching type **and** colour | 0.439 |
+| Exact product found from its full name (1,000 names, 44,072 products) | 0.150 |
  
-**Inference on CPU** (batch size 1, 2-core CPU)
+**Inference on CPU** (EfficientNet-B0, mean of 100 runs at batch size 1, 2-core Colab CPU, all rows measured in the same session)
  
 | Format | Size | Latency | Test accuracy |
 |---|---|---|---|
-| PyTorch FP32 | 16.4 MB | 43.7 ms | 95.07% |
-| **ONNX FP32 (deployed)** | 16.1 MB | ~17–18 ms | 95.07% |
-| ONNX INT8 (static, QDQ) | 4.8 MB | 66.8 ms | 92.68% |
+| PyTorch FP32 | 16.4 MB | 121.0 ms | 95.07% |
+| **ONNX FP32 (deployed)** | 16.1 MB | 16.1 ms | 95.07% |
+| ONNX INT8 (static, QDQ) | 4.8 MB | 27.8 ms | 92.68% |
  
-INT8 was slower on this CPU (no VNNI instructions) and lost accuracy, so FP32 ONNX is deployed.
+Timings vary between Colab sessions (in an earlier session: PyTorch 43.7 ms vs ONNX 17–18 ms), but ONNX FP32 was
+at least 2.5× faster than PyTorch in every run. INT8 was slower than FP32 on this CPU (no VNNI instructions)
+and lost accuracy, so FP32 ONNX is deployed.
  
 ## Architecture
  
@@ -112,7 +116,8 @@ curl -X POST -F "file=@shoe.jpg" "[https://fashion-search.lemonground-8ea624b8.u
  
 ## Files
  
-- `training_and_evaluation.ipynb`: training, evaluation, fusion, real-world test, ONNX export (Google Colab, T4 GPU)
+- `training_and_evaluation.ipynb`: training, evaluation, fusion, real-world test, ONNX export and benchmark,
+  then INT8 quantisation, text-search evaluation and deployment artifacts (Google Colab)
 - `app.py`: FastAPI + Gradio app
 - `core.py`: search engine (ONNX Runtime, FAISS, routing)
 - `models.py`: CLIP and Grad-CAM loading
