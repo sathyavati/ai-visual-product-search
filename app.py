@@ -188,7 +188,7 @@ HEADER = """
   <p>Upload a photo of any fashion item to see what it is and shop similar products,
   or describe what you want in plain words.</p>
   <div class="chips"><span>{n:,} products</span><span>20 categories</span>
-  <span>Photo or text search</span><span>Explainable AI</span></div>
+  <span>Photo or text search</span><span>Grad-CAM heatmaps</span></div>
 </div>
 """
 
