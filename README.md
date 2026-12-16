@@ -8,7 +8,7 @@ Upload a photo of a fashion product to get its category and the most visually si
 > After that it responds in about a second.
  
 ![Search by photo](screenshot.jpg)
-![Search by text](screenshot_text.jpg)
+![Search by text](Screenshot_text.jpg)
  
 ## What it does
  
