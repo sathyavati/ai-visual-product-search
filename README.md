@@ -7,8 +7,8 @@ Upload a photo of a fashion product to get its category and the most visually si
 > The demo sleeps when nobody is using it, so the first load can take 1–3 minutes while it starts.
 > After that it responds in about a second.
  
-![Search by photo](screenshot.png)
-![Search by text](screenshot_text.png)
+![Search by photo](screenshot.jpg)
+![Search by text](screenshot_text.jpg)
  
 ## What it does
  
